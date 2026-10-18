@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Licensed under the Apache License 2.0 (`Apache-2.0`); it was MIT.
+
 ### Added
 
 - A fifth `Scry.Test.Core.Conn` constructor, `timescaledb/1` -- the exact same `Scry.Engine.Postgrex` module `postgres/1` uses, entirely unmodified, pointed at a real, external TimescaleDB instead of plain Postgres. This is empirical, not asserted: the roadmap names a dedicated `scry_engine_timescaledb` adapter as the intended way to validate the `scry_reltime` composite (relational + time-series) architecture, but investigation found nothing for a dedicated adapter to actually do differently today -- TimescaleDB speaks the plain Postgres wire protocol, and the language has no time-bucketing/hypertable construct yet to compile specially. Separately confirmed that the composite's real value already exists with zero new code: `Scry.TimeSeries.Executor.run/5` lowers `LAST` into an ordinary `WHERE` predicate recursively, including inside a nested/correlated `SELECT` (Scry's own `JOIN`-equivalent), before any engine ever sees it -- so a relational-join-shaped query with a time-series filter already works against any plain `Scry.Core.EngineBehaviour` engine. `timescaledb/1` reuses the existing `load_postgres_table/3` helper as-is (no TimescaleDB-specific DDL needed, confirming there's nothing to add) and a new `timescaledb_connection_opts/0` (`TSDB_HOST`/`TSDB_PORT`/`TSDB_USER`/`TSDB_PASSWORD`/`TSDB_DATABASE`, defaulting to `localhost:5434`, database `scry_test_core_timescaledb`).
